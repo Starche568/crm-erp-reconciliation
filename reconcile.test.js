@@ -43,3 +43,17 @@ test('забирает все страницы с токеном', async () => {
   assert.deepEqual(requested, [1, 2, 3]);
   assert.deepEqual(items.map(item => item.id), [1, 2, 3]);
 });
+
+test('фильтрует суммы после объединения и не меняет счётчик дублей', () => {
+  const crm = [
+    {name: 'Ровно 200', email: 'first@example.com', amount: 80},
+    {name: 'Ровно 200', email: 'first@example.com', amount: 120},
+    {name: 'Меньше 200', email: 'second@example.com', amount: 99},
+    {name: 'Меньше 200', email: 'second@example.com', amount: 100},
+  ];
+  const {result} = reconcile(crm, []);
+  assert.deepEqual(result.clients.map(({amount}) => amount), [200]);
+  assert.equal(result.stats.duplicates_merged, 2);
+  assert.equal(result.stats.records_dropped, 0);
+  assert.equal(result.stats.unique_clients, 1);
+});

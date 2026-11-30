@@ -1,4 +1,5 @@
 const API_ROOT = 'https://test.ooobs.ru/api/v3';
+const MIN_CLIENT_AMOUNT = 200;
 
 async function fetchPage(source, page, token, fetcher) {
   const url = new URL(API_ROOT + '/' + source);
@@ -148,13 +149,15 @@ export function reconcile(crmRows, erpRows) {
     }
   });
 
-  const clients = [...clientsByRoot.values()].map(({name, amount, contacts, sources}) => ({
-    name,
-    phones: [...contacts].filter(contact => contact.startsWith('+')).sort(),
-    emails: [...contacts].filter(contact => !contact.startsWith('+')).sort(),
-    amount: Math.round(amount * 100) / 100,
-    sources: [...sources].sort(),
-  }));
+  const clients = [...clientsByRoot.values()]
+    .filter(client => client.amount >= MIN_CLIENT_AMOUNT)
+    .map(({name, amount, contacts, sources}) => ({
+      name,
+      phones: [...contacts].filter(contact => contact.startsWith('+')).sort(),
+      emails: [...contacts].filter(contact => !contact.startsWith('+')).sort(),
+      amount,
+      sources: [...sources].sort(),
+    }));
 
   const stats = {
     crm_fetched: crmRows.length,
