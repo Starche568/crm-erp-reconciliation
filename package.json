@@ -1,0 +1,6 @@
+{
+  "name": "crm-erp-client-reconciliation",
+  "private": true,
+  "type": "module",
+  "scripts": {"test": "node --test"}
+}
